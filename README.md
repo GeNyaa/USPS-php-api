@@ -17,7 +17,7 @@ Requirements
 ============
 
 - PHP ^8.1
-- Configured with the cURL extension
+- Guzzle HTTP client (installed automatically by Composer)
 - USPS API Username
 
 Install

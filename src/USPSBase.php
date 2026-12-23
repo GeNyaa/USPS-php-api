@@ -2,6 +2,10 @@
 
 namespace USPS;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\GuzzleException;
+
 /**
  * USPS Base class
  * used to perform the actual api calls.
@@ -56,6 +60,10 @@ abstract class USPSBase
      */
     protected array $postFields = [];
     /**
+     * HTTP client used to perform API requests.
+     */
+    protected ClientInterface $httpClient;
+    /**
      * The api type we are about to call.
      *
      * @var string
@@ -87,29 +95,20 @@ abstract class USPSBase
         'FirstClassMailIntl'              => 'FirstClassMailIntlRequest',
     ];
     /**
-     * Default options for curl.
-     *
-     * @var array<string, mixed>
-     */
-    public static array $CURL_OPTS = [
-        CURLOPT_CONNECTTIMEOUT => 30,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 60,
-        CURLOPT_FRESH_CONNECT  => 1,
-        CURLOPT_PORT           => 443,
-        CURLOPT_USERAGENT      => 'usps-php',
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_RETURNTRANSFER => true,
-    ];
-
-    /**
      * Constructor.
      *
      * @param string $username - the usps api username
      */
-    public function __construct(string $username = '')
+    public function __construct(string $username = '', ?ClientInterface $httpClient = null)
     {
         $this->username = $username;
+        $this->httpClient = $httpClient ?? new Client([
+            'connect_timeout' => 30,
+            'timeout' => 60,
+            'allow_redirects' => true,
+            'headers' => ['User-Agent' => 'usps-php'],
+            'http_errors' => false,
+        ]);
     }
 
     /**
@@ -167,43 +166,33 @@ abstract class USPSBase
     }
 
     /**
-     * Makes an HTTP request. This method can be overriden by subclasses if
-     * developers want to do fancier things or use something other than curl to
-     * make the request.
-     *
-     * @param resource $ch Optional initialized cURL handle
-     * @param int $timeout Time-out of request in seconds.
-     * Optional cURL timeout value.
+     * Makes an HTTP request.
      *
      * @return string the response text
      */
-    protected function doRequest($ch = null, int $timeout = 60): string
+    protected function doRequest(int $timeout = 60): string
     {
-        if (!$ch) {
-            $ch = curl_init();
+        $this->setErrorCode();
+        $this->setErrorMessage();
+        $this->setArrayResponse([]);
+
+        try {
+            $response = $this->httpClient->request('POST', $this->getEndpoint(), [
+                'form_params' => $this->getPostData(),
+                'timeout' => $timeout,
+                'http_errors' => false,
+            ]);
+            $this->setResponse((string) $response->getBody());
+            $this->setHeaders([
+                'http_code' => $response->getStatusCode(),
+                'headers' => $response->getHeaders(),
+            ]);
+        } catch (GuzzleException $exception) {
+            $this->setResponse();
+            $this->setHeaders(['http_code' => 0]);
+            $this->setErrorCode((int) $exception->getCode());
+            $this->setErrorMessage($exception->getMessage());
         }
-
-        $opts = self::$CURL_OPTS;
-        $opts[CURLOPT_POSTFIELDS] = http_build_query($this->getPostData(), "", '&');
-        $opts[CURLOPT_URL] = $this->getEndpoint();
-
-        // Replace 443 with 80 if it's not secured
-        if (strpos($opts[CURLOPT_URL], 'https://') === false) {
-            $opts[CURLOPT_PORT] = 80;
-        }
-        if (is_int($timeout)) {
-            $opts[CURLOPT_TIMEOUT] = $timeout;
-        }
-        // set options
-        curl_setopt_array($ch, $opts);
-
-        // execute
-        $this->setResponse(curl_exec($ch));
-        $this->setHeaders(curl_getinfo($ch));
-
-        // fetch errors
-        $this->setErrorCode(curl_errno($ch));
-        $this->setErrorMessage(curl_error($ch));
 
         // Convert response to array
         $this->convertResponseToArray();
@@ -220,9 +209,6 @@ abstract class USPSBase
                 $this->setErrorMessage($errorInfo['Description']);
             }
         }
-
-        // close
-        curl_close($ch);
 
         return $this->getResponse();
     }
@@ -260,7 +246,7 @@ abstract class USPSBase
         $headers = $this->getHeaders();
         $response = $this->getArrayResponse();
         // First make sure we got a valid response
-        if ($headers['http_code'] != 200) {
+        if (($headers['http_code'] ?? 0) != 200) {
             return true;
         }
 
