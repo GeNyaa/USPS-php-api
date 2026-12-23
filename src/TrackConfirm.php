@@ -46,7 +46,7 @@ class TrackConfirm extends USPSBase
      */
     public function getPostFields(): array
     {
-        $postFields = array();
+        $postFields = [];
         if ( !empty($this->revision) ) { $postFields['Revision'] = $this->revision; }
         if ( !empty($this->revision) ) { $postFields['ClientIp'] = $this->clientIp; }
         if ( !empty($this->revision) ) { $postFields['SourceId'] = $this->sourceId; }

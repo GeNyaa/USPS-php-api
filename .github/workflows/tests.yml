@@ -35,3 +35,18 @@ jobs:
 
       - name: Run tests with 100% coverage
         run: composer test:coverage
+
+  rector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: shivammathur/setup-php@2.41.0
+        with:
+          php-version: '8.3'
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Check code with Rector
+        run: composer rector:check
