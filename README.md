@@ -16,13 +16,15 @@ This wrapper allows you to perform some basic calls to the USPS api. Some of the
 Requirements
 ============
 
-- PHP ^8.1
+- PHP ^8.3
 - Guzzle HTTP client (installed automatically by Composer)
 - USPS API Username
 
 Install
 =======
 `composer require genyaa/usps-php-api`
+
+For breaking changes when upgrading from v2.x, see [UPGRADE.md](UPGRADE.md).
 
 ## Testing
 Install the development dependencies and run the test suite with:
