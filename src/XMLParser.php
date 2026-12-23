@@ -98,7 +98,7 @@ class XMLParser
                     if (!self::isValidTagName($key)) {
                         throw new Exception('[XMLParser] Illegal character in attribute name. attribute: '.$key.' in node: '.$node_name);
                     }
-                    $node->setAttribute($key, htmlspecialchars(self::bool2str($value), ENT_QUOTES, self::$encoding));
+                    $node->setAttribute($key, self::bool2str($value));
                 }
                 unset($arr['@attributes']); //remove the key from the array once done.
             }
@@ -106,7 +106,7 @@ class XMLParser
             // check if it has a value stored in @value, if yes store the value and return
             // else check if its directly stored as string
             if (isset($arr['@value'])) {
-                $node->appendChild($xml->createTextNode(htmlspecialchars(self::bool2str($arr['@value']), ENT_QUOTES, self::$encoding)));
+                $node->appendChild($xml->createTextNode(self::bool2str($arr['@value'])));
                 unset($arr['@value']);    //remove the key from the array once done.
                 //return from recursion, as a note with value cannot have child nodes.
                 return $node;
@@ -143,7 +143,7 @@ class XMLParser
         // after we are done with all the keys in the array (if it is one)
         // we check if it has any text value, if yes, append it.
         if (!is_array($arr) && !is_object($arr)) {
-            $node->appendChild($xml->createTextNode(htmlspecialchars(self::bool2str($arr), ENT_QUOTES, self::$encoding)));
+            $node->appendChild($xml->createTextNode(self::bool2str($arr)));
         }
 
         return $node;
@@ -164,13 +164,18 @@ class XMLParser
     /**
      * Get string representation of boolean value.
      */
-    private static function bool2str($v)
+    private static function bool2str($v): string
     {
         //convert boolean to text value.
-        $v = $v === true ? 'true' : $v;
-        $v = $v === false ? 'false' : $v;
+        if ($v === true) {
+            return 'true';
+        }
 
-        return $v;
+        if ($v === false) {
+            return 'false';
+        }
+
+        return (string) $v;
     }
 
     /**

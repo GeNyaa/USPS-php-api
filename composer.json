@@ -25,12 +25,24 @@
     }
   ],
   "require":     {
-    "php": "^8.1",
+    "php": "^8.3",
     "guzzlehttp/guzzle": "^7.9"
   },
   "autoload":    {
     "psr-4": {
       "USPS\\": "src/"
+    }
+  },
+  "require-dev": {
+    "pestphp/pest": "^3.8"
+  },
+  "scripts": {
+    "test": "pest",
+    "test:coverage": "XDEBUG_MODE=coverage pest --coverage --min=100"
+  },
+  "config": {
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
     }
   }
 }

@@ -60,7 +60,7 @@ class Rate extends USPSBase
      *
      * @param string|null $id the address unique id
      */
-    public function addPackage(RatePackage $data, string $id = null): static
+    public function addPackage(RatePackage $data, ?string $id = null): static
     {
         $packageId = $id !== null ? $id : ((count($this->packages) + 1));
 

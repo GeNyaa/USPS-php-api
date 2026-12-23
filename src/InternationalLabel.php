@@ -96,8 +96,8 @@ class InternationalLabel extends USPSBase
         string $pounds,
         string $ounces,
         int $quantity = 1,
-        string $tariffNumber = null,
-        string $countryOfOrigin = null
+        ?string $tariffNumber = null,
+        ?string $countryOfOrigin = null
     ): static
     {
         $this->contents['ItemDetail'][] = [
@@ -126,10 +126,10 @@ class InternationalLabel extends USPSBase
         string $city,
         string $state,
         string $zip,
-        string $address2 = null,
-        string $zip4 = null,
-        string $phone = null,
-        string $middleName = null
+        ?string $address2 = null,
+        ?string $zip4 = null,
+        ?string $phone = null,
+        ?string $middleName = null
     ): static
     {
         $this->setField(5, 'FromFirstName', $firstName);
@@ -161,11 +161,11 @@ class InternationalLabel extends USPSBase
         string $province,
         string $country,
         string $zip,
-        string $address2 = null,
+        ?string $address2 = null,
         string $poBoxFlag = 'N',
-        string $phone = null,
-        string $fax = null,
-        string $email = null
+        ?string $phone = null,
+        ?string $fax = null,
+        ?string $email = null
     ): static
     {
         $this->setField(16, 'ToFirstName', $firstName);
@@ -281,7 +281,7 @@ class InternationalLabel extends USPSBase
         foreach ($required as $item => $value) {
             $explode = explode(':', $item);
             if (!isset($this->fields[$item])) {
-                $this->setField($explode[0], $explode[1], $value);
+                $this->setField((int) $explode[0], $explode[1], $value);
             }
         }
     }

@@ -48,7 +48,7 @@ class ServiceDeliveryCalculator extends USPSBase
      *
      * @return $this
      */
-    public function addRoute(int $mailClass, string $originZip, string $destinationZip, string $acceptDate = null, string $acceptTime = null): static
+    public function addRoute(int $mailClass, string $originZip, string $destinationZip, ?string $acceptDate = null, ?string $acceptTime = null): static
     {
         $route = [
             'MailClass'      => $mailClass,
