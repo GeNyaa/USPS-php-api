@@ -13,9 +13,7 @@ class CityStateLookup extends USPSBase
      * @var string the api version used for this type of call
      */
     protected string $apiVersion = 'CityStateLookup';
-    /**
-     * @var array list of all addresses added so far
-     */
+    /** @var array{ZipCode?: list<array<string, mixed>>} */
     protected array $addresses = [];
 
     /**
@@ -29,6 +27,7 @@ class CityStateLookup extends USPSBase
     /**
      * returns array of all addresses added so far.
      */
+    /** @return array<string, mixed> */
     public function getPostFields(): array
     {
         return $this->addresses;

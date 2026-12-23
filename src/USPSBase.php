@@ -5,6 +5,7 @@ namespace USPS;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
+use RuntimeException;
 
 /**
  * USPS Base class
@@ -41,23 +42,11 @@ abstract class USPSBase
      * @var string
      */
     protected string $response = '';
-    /**
-     *  the headers returned from the call made.
-     *
-     * @var array
-     */
+    /** @var array<string, mixed> */
     protected array $headers = [];
-    /**
-     * The response represented as an array.
-     *
-     * @var array
-     */
+    /** @var array<array-key, mixed> */
     protected array $arrayResponse = [];
-    /**
-     * All the post fields we will add to the call.
-     *
-     * @var array
-     */
+    /** @var array<string, mixed> */
     protected array $postFields = [];
     /**
      * HTTP client used to perform API requests.
@@ -73,9 +62,7 @@ abstract class USPSBase
      * @var bool - set whether we are in a test mode or not
      */
     public static bool $testMode = false;
-    /**
-     * @var array - different kind of supported api calls by this wrapper
-     */
+    /** @var array<string, string> */
     protected array $apiCodes = [
         'RateV2'                          => 'RateV2Request',
         'RateV4'                          => 'RateV4Request',
@@ -138,7 +125,7 @@ abstract class USPSBase
      *
      * @param string $version the new api version
      */
-    public function setApiVersion($version): self
+    public function setApiVersion(string $version): self
     {
         $this->apiVersion = $version;
 
@@ -162,7 +149,11 @@ abstract class USPSBase
      */
     public function getResponseApiName(): string
     {
-        return str_replace('Request', 'Response', $this->apiCodes[$this->apiVersion]);
+        $apiCode = $this->apiCodes[$this->apiVersion] ?? throw new RuntimeException(
+            sprintf('Unsupported USPS API version "%s".', $this->apiVersion)
+        );
+
+        return str_replace('Request', 'Response', $apiCode);
     }
 
     /**
@@ -204,9 +195,14 @@ abstract class USPSBase
             // Find the error number
             $errorInfo = $this->getValueByKey($arrayResponse, 'Error');
 
-            if ($errorInfo) {
-                $this->setErrorCode((int) $errorInfo['Number']);
-                $this->setErrorMessage($errorInfo['Description']);
+            if (is_array($errorInfo)) {
+                $number = $errorInfo['Number'] ?? null;
+                $description = $errorInfo['Description'] ?? null;
+
+                if (is_numeric($number) && is_string($description)) {
+                    $this->setErrorCode((int) $number);
+                    $this->setErrorMessage($description);
+                }
             }
         }
 
@@ -218,7 +214,8 @@ abstract class USPSBase
         return self::$testMode ? self::TEST_API_URL : self::LIVE_API_URL;
     }
 
-    abstract public function getPostFields();
+    /** @return array<array-key, mixed> */
+    abstract public function getPostFields(): array;
 
     /**
      * Return the xml string built that we are about to send over to the api.
@@ -233,9 +230,17 @@ abstract class USPSBase
         // Add in the sub class data
         $postFields = array_merge($postFields, $this->getPostFields());
 
-        $xml = XMLParser::createXML($this->apiCodes[$this->apiVersion], $postFields);
+        $apiCode = $this->apiCodes[$this->apiVersion] ?? throw new RuntimeException(
+            sprintf('Unsupported USPS API version "%s".', $this->apiVersion)
+        );
+        $xml = XMLParser::createXML($apiCode, $postFields);
 
-        return $xml->saveXML();
+        $xmlString = $xml->saveXML();
+        if ($xmlString === false) {
+            throw new RuntimeException('Unable to serialize USPS API request to XML.');
+        }
+
+        return $xmlString;
     }
 
     /**
@@ -275,6 +280,7 @@ abstract class USPSBase
     /**
      * Return the response represented as string.
      */
+    /** @return array<array-key, mixed> */
     public function convertResponseToArray(): array
     {
         if ($this->getResponse()) {
@@ -287,14 +293,13 @@ abstract class USPSBase
     /**
      * Set the array response value.
      */
+    /** @param array<array-key, mixed> $value */
     public function setArrayResponse(array $value): void
     {
         $this->arrayResponse = $value;
     }
 
-    /**
-     * Return the array representation of the last response.
-     */
+    /** @return array<array-key, mixed> */
     public function getArrayResponse(): array
     {
         return $this->arrayResponse;
@@ -322,11 +327,7 @@ abstract class USPSBase
         return $this->response;
     }
 
-    /**
-     * Set the headers.
-     *
-     * @param array $headers the headers array
-     */
+    /** @param array<string, mixed> $headers */
     public function setHeaders(array $headers = []): self
     {
         $this->headers = $headers;
@@ -334,11 +335,7 @@ abstract class USPSBase
         return $this;
     }
 
-    /**
-     * Get the headers.
-     *
-     * @return array the headers returned from the call
-     */
+    /** @return array<string, mixed> */
     public function getHeaders(): array
     {
         return $this->headers;
@@ -369,7 +366,7 @@ abstract class USPSBase
      *
      * @param string $message the error message
      */
-    public function setErrorMessage($message = ''): self
+    public function setErrorMessage(string $message = ''): self
     {
         $this->errorMessage = $message;
 
@@ -395,6 +392,7 @@ abstract class USPSBase
      *
      * @return mixed
      */
+    /** @param array<array-key, mixed> $array */
     protected function getValueByKey(array $array, string $key): mixed
     {
         foreach ($array as $k => $each) {

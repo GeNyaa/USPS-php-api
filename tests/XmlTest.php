@@ -51,6 +51,10 @@ it('rejects invalid XML element and attribute names', function (): void {
     expect(fn () => XMLParser::createXML('Root', [
         '@attributes' => ['1bad' => 'value'],
     ]))->toThrow(\Exception::class, 'Illegal character in attribute name');
+
+    expect(fn () => XMLParser::createXML('Root', [
+        '@attributes' => ['id' => []],
+    ]))->toThrow(\UnexpectedValueException::class, 'XML values must be scalar or stringable');
 });
 
 it('converts XML strings and DOM documents to arrays with attributes and repeated nodes', function (): void {
@@ -72,6 +76,16 @@ it('converts XML strings and DOM documents to arrays with attributes and repeate
     expect(XML2Array::createArray($document))->toBe([
         'Single' => ['Child' => ['@value' => 'value', '@attributes' => ['id' => '1']]],
     ]);
+});
+
+it('rejects DOM documents without a root element', function (): void {
+    expect(fn () => XML2Array::createArray(new DOMDocument()))
+        ->toThrow(\Exception::class, 'XML document has no root element');
+});
+
+it('converts child elements after text nodes', function (): void {
+    expect(XML2Array::createArray('<Root>text<Child>value</Child></Root>'))
+        ->toBe(['Root' => ['Child' => 'value']]);
 });
 
 it('rejects invalid XML input and unsupported objects', function (): void {

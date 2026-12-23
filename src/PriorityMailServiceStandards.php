@@ -11,9 +11,7 @@ class PriorityMailServiceStandards extends USPSBase
      * @var string - the api version used for this type of call
      */
     protected string $apiVersion = 'PriorityMail';
-    /**
-     * @var array - route added so far.
-     */
+    /** @var array<string, string|int> */
     protected array $route = [];
 
     /**
@@ -21,17 +19,13 @@ class PriorityMailServiceStandards extends USPSBase
      *
      * @return string
      */
-    public function getServiceStandard()
+    public function getServiceStandard(): string
     {
         return $this->doRequest();
     }
 
-    /**
-     * returns array of all routes added so far.
-     *
-     * @return array
-     */
-    public function getPostFields()
+    /** @return array<string, string|int> */
+    public function getPostFields(): array
     {
         return $this->route;
     }
@@ -39,10 +33,10 @@ class PriorityMailServiceStandards extends USPSBase
     /**
      * Add route to the stack.
      *
-     * @param $origin_zip
-     * @param $destination_zip
+     * @param string|int $origin_zip
+     * @param string|int $destination_zip
      */
-    public function addRoute($origin_zip, $destination_zip)
+    public function addRoute(string|int $origin_zip, string|int $destination_zip): void
     {
         $this->route = [
             'OriginZip'      => $origin_zip,

@@ -33,39 +33,30 @@ namespace USPS;
  */
 
 use DOMDocument;
+use DOMNode;
 use Exception;
+use Stringable;
+use UnexpectedValueException;
 
 class XMLParser
 {
-    /**
-     * @var DOMDocument
-     */
-    private static $xml = null;
-    private static $encoding = 'UTF-8';
+    private static ?DOMDocument $xml = null;
 
-    /**
-     * Initialize the root XML node [optional].
-     *
-     * @param $version
-     * @param $encoding
-     * @param $format_output
-     */
-    public static function init($version = '1.0', $encoding = 'UTF-8', $format_output = true)
+    /** Initialize the root XML node [optional]. */
+    public static function init(string $version = '1.0', string $encoding = 'UTF-8', bool $format_output = true): void
     {
         self::$xml = new DOMDocument($version, $encoding);
         self::$xml->formatOutput = $format_output;
-        self::$encoding = $encoding;
     }
 
     /**
      * Convert an Array to XML.
      *
      * @param string $node_name - name of the root node to be converted
-     * @param array  $arr       - aray to be converterd
      *
      * @return DOMDocument
      */
-    public static function &createXML($node_name, $arr = [])
+    public static function &createXML(string $node_name, mixed $arr = []): DOMDocument
     {
         $xml = self::getXMLRoot();
         $xml->appendChild(self::convert($node_name, $arr));
@@ -78,13 +69,12 @@ class XMLParser
      * Convert an Array to XML.
      *
      * @param string $node_name - name of the root node to be converted
-     * @param array  $arr       - aray to be converterd
      *
      * @throws Exception
      *
      * @return DOMNode
      */
-    private static function &convert($node_name, $arr = [])
+    private static function &convert(string $node_name, mixed $arr = []): DOMNode
     {
 
         //print_arr($node_name);
@@ -93,9 +83,9 @@ class XMLParser
 
         if (is_array($arr)) {
             // get the attributes first.;
-            if (isset($arr['@attributes'])) {
+            if (isset($arr['@attributes']) && is_array($arr['@attributes'])) {
                 foreach ($arr['@attributes'] as $key => $value) {
-                    if (!self::isValidTagName($key)) {
+                    if (!is_string($key) || !self::isValidTagName($key)) {
                         throw new Exception('[XMLParser] Illegal character in attribute name. attribute: '.$key.' in node: '.$node_name);
                     }
                     $node->setAttribute($key, self::bool2str($value));
@@ -122,10 +112,11 @@ class XMLParser
         if (is_array($arr)) {
             // recurse to get the node for that key
             foreach ($arr as $key => $value) {
-                if (!self::isValidTagName($key)) {
+                if (!is_string($key) || !self::isValidTagName($key)) {
                     throw new Exception('[XMLParser] Illegal character in tag name. tag: '.$key.' in node: '.$node_name);
                 }
-                if (is_array($value) && is_numeric(key($value))) {
+                $firstKey = is_array($value) ? array_key_first($value) : null;
+                if (is_array($value) && $firstKey !== null && is_numeric($firstKey)) {
                     // MORE THAN ONE NODE OF ITS KIND;
                     // if the new array is numeric index, means it is array of nodes of the same kind
                     // it should follow the parent key name
@@ -152,19 +143,19 @@ class XMLParser
     /**
      * Get the root XML node, if there isn't one, create it.
      */
-    private static function getXMLRoot()
+    private static function getXMLRoot(): DOMDocument
     {
-        if (empty(self::$xml)) {
+        if (self::$xml === null) {
             self::init();
         }
 
-        return self::$xml;
+        return self::$xml ?? throw new UnexpectedValueException('Unable to initialize the XML document.');
     }
 
     /**
      * Get string representation of boolean value.
      */
-    private static function bool2str($v): string
+    private static function bool2str(mixed $v): string
     {
         //convert boolean to text value.
         if ($v === true) {
@@ -175,17 +166,21 @@ class XMLParser
             return 'false';
         }
 
-        return (string) $v;
+        if (is_scalar($v) || $v === null || $v instanceof Stringable) {
+            return (string) $v;
+        }
+
+        throw new UnexpectedValueException('XML values must be scalar or stringable.');
     }
 
     /**
      * Check if the tag name or attribute name contains illegal characters
      * Ref: http://www.w3.org/TR/xml/#sec-common-syn.
      */
-    private static function isValidTagName($tag)
+    private static function isValidTagName(string $tag): bool
     {
         $pattern = '/^[a-z_]+[a-z0-9\:\-\.\_]*[^:]*$/i';
 
-        return preg_match($pattern, $tag, $matches) && $matches[0] == $tag;
+        return preg_match($pattern, $tag) === 1;
     }
 }

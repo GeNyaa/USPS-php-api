@@ -8,9 +8,7 @@ class ZipCodeLookup extends USPSBase
      * @var string the api version used for this type of call
      */
     protected string $apiVersion = 'ZipCodeLookup';
-    /**
-     * @var array list of all addresses added so far
-     */
+    /** @var array{Address?: list<array<string, mixed>>} */
     protected array $addresses = [];
 
     /**
@@ -24,6 +22,7 @@ class ZipCodeLookup extends USPSBase
     /**
      * returns array of all addresses added so far.
      */
+    /** @return array<string, mixed> */
     public function getPostFields(): array
     {
         return $this->addresses;

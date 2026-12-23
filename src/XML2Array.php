@@ -22,37 +22,31 @@ namespace USPS;
  */
 
 use DOMDocument;
+use DOMElement;
+use DOMNode;
 use Exception;
 
 class XML2Array
 {
-    private static $xml = null;
-    private static $encoding = 'UTF-8';
+    private static ?DOMDocument $xml = null;
 
-    /**
-     * Initialize the root XML node [optional].
-     *
-     * @param $version
-     * @param $encoding
-     * @param $format_output
-     */
-    public static function init($version = '1.0', $encoding = 'UTF-8', $format_output = true)
+    /** Initialize the root XML node [optional]. */
+    public static function init(string $version = '1.0', string $encoding = 'UTF-8', bool $format_output = true): void
     {
         self::$xml = new DOMDocument($version, $encoding);
         self::$xml->formatOutput = $format_output;
-        self::$encoding = $encoding;
     }
 
     /**
      * Convert an XML string or DOMDocument to an Array.
      *
-     * @param $input_xml string|DOMDocument
+     * @param mixed $input_xml XML string or DOMDocument
      *
      * @throws Exception
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public static function &createArray($input_xml)
+    public static function &createArray(mixed $input_xml): array
     {
         $xml = self::getXMLRoot();
 
@@ -68,21 +62,21 @@ class XML2Array
             $xml = self::$xml = $input_xml;
         }
 
-        $array[$xml->documentElement->tagName] = self::convert($xml->documentElement);
+        $documentElement = $xml->documentElement;
+        if ($documentElement === null) {
+            throw new Exception('[XML2Array] The XML document has no root element.');
+        }
+
+        $array = [];
+        $array[$documentElement->tagName] = self::convert($documentElement);
 
         self::$xml = null;    // clear the xml node in the class for 2nd time use.
 
         return $array;
     }
 
-    /**
-     * Convert an Array to XML.
-     *
-     * @param mixed $node - XML as a string or as an object of DOMDocument
-     *
-     * @return mixed
-     */
-    private static function &convert($node)
+    /** Convert a DOM node to the corresponding PHP array or scalar value. */
+    private static function &convert(DOMNode $node): mixed
     {
         $output = [];
 
@@ -97,14 +91,20 @@ class XML2Array
 
             case XML_ELEMENT_NODE:
                 // for each child node, call the covert function recursively
-                for ($i = 0, $m = $node->childNodes->length; $i < $m; $i++) {
-                    $child = $node->childNodes->item($i);
+                foreach ($node->childNodes as $child) {
                     $v = self::convert($child);
-                    if (isset($child->tagName)) {
+                    if ($child instanceof DOMElement) {
                         $t = $child->tagName;
 
+                        if (!is_array($output)) {
+                            $output = [];
+                        }
+
                         // assume more nodes of same kind are coming
-                        $output[$t] ??= [];
+                        if (!isset($output[$t]) || !is_array($output[$t])) {
+                            $output[$t] = [];
+                        }
+
                         $output[$t][] = $v;
                     } else {
                         //check if it is not an empty text node
@@ -128,15 +128,16 @@ class XML2Array
                 }
 
                 // loop through the attributes and collect them
-                if ($node->attributes->length) {
+                if ($node instanceof DOMElement && $node->hasAttributes()) {
                     $a = [];
-                    foreach ($node->attributes as $attrName => $attrNode) {
-                        $a[$attrName] = (string) $attrNode->value;
+                    foreach ($node->attributes as $attrNode) {
+                        $a[$attrNode->nodeName] = $attrNode->nodeValue;
                     }
                     // if its an leaf node, store the value in @value instead of directly storing it.
                     if (!is_array($output)) {
                         $output = ['@value' => $output];
                     }
+                    /** @var array<array-key, mixed> $output */
                     $output['@attributes'] = $a;
                 }
                 break;
@@ -150,12 +151,12 @@ class XML2Array
      *
      * @return DOMDocument
      */
-    private static function getXMLRoot()
+    private static function getXMLRoot(): DOMDocument
     {
-        if (empty(self::$xml)) {
+        if (self::$xml === null) {
             self::init();
         }
 
-        return self::$xml;
+        return self::$xml ?? throw new Exception('[XML2Array] Unable to initialize the XML document.');
     }
 }

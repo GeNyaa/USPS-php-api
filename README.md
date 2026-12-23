@@ -38,6 +38,12 @@ To enforce 100% line coverage, enable Xdebug and run:
 composer test:coverage
 ```
 
+Run PHPStan at its highest level with:
+
+```sh
+composer analyse
+```
+
 Package
 =======
 

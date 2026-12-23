@@ -11,9 +11,7 @@ class FirstClassServiceStandards extends USPSBase
      * @var string the api version used for this type of call
      */
     protected string $apiVersion = 'FirstClassMail';
-    /**
-     * @var array route added so far.
-     */
+    /** @var array<string, string|int> */
     protected array $route = [];
 
     /**
@@ -27,6 +25,7 @@ class FirstClassServiceStandards extends USPSBase
     /**
      * returns array of all routes added so far.
      */
+    /** @return array<string, string|int> */
     public function getPostFields(): array
     {
         return $this->route;

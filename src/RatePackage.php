@@ -13,9 +13,7 @@ use USPS\Enum\ServiceType;
  */
 class RatePackage extends Rate
 {
-    /**
-     * @var array - list of all packages added so far
-     */
+    /** @var array<string, mixed> */
     protected array $packageInfo = [];
     /**
      * First class mail type
@@ -133,7 +131,7 @@ class RatePackage extends Rate
      */
     public function setField(string|int $key, mixed $value): static
     {
-        $this->packageInfo[ucwords($key)] = $value;
+        $this->packageInfo[ucwords((string) $key)] = $value;
 
         return $this;
     }
@@ -141,6 +139,7 @@ class RatePackage extends Rate
     /**
      * Returns a list of all the info we gathered so far in the current package object.
      */
+    /** @return array<string, mixed> */
     public function getPackageInfo(): array
     {
         return $this->packageInfo;

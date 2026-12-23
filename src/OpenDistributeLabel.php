@@ -11,9 +11,7 @@ class OpenDistributeLabel extends USPSBase
      * @var string the api version used for this type of call
      */
     protected string $apiVersion = 'OpenDistributePriorityV2';
-    /**
-     * @var array route added so far.
-     */
+    /** @var array<string, mixed> */
     protected array $fields = [];
 
     /**
@@ -48,10 +46,9 @@ class OpenDistributeLabel extends USPSBase
     {
         $response = $this->getArrayResponse();
         // Check to make sure we have it
-        if (isset($response[$this->getResponseApiName()])) {
-            if (isset($response[$this->getResponseApiName()]['OpenDistributePriorityNumber'])) {
-                return $response[$this->getResponseApiName()]['OpenDistributePriorityNumber'];
-            }
+        $apiResponse = $response[$this->getResponseApiName()] ?? null;
+        if (is_array($apiResponse) && is_string($apiResponse['OpenDistributePriorityNumber'] ?? null)) {
+            return $apiResponse['OpenDistributePriorityNumber'];
         }
 
         return false;
@@ -65,10 +62,9 @@ class OpenDistributeLabel extends USPSBase
         $response = $this->getArrayResponse();
 
         // Check to make sure we have it
-        if (isset($response[$this->getResponseApiName()])) {
-            if (isset($response[$this->getResponseApiName()]['OpenDistributePriorityLabel'])) {
-                return $response[$this->getResponseApiName()]['OpenDistributePriorityLabel'];
-            }
+        $apiResponse = $response[$this->getResponseApiName()] ?? null;
+        if (is_array($apiResponse) && is_string($apiResponse['OpenDistributePriorityLabel'] ?? null)) {
+            return $apiResponse['OpenDistributePriorityLabel'];
         }
 
         return false;
@@ -77,6 +73,7 @@ class OpenDistributeLabel extends USPSBase
     /**
      * returns array of all fields added.
      */
+    /** @return array<string, mixed> */
     public function getPostFields(): array
     {
         return $this->fields;

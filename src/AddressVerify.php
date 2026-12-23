@@ -18,9 +18,7 @@ class AddressVerify extends USPSBase
      * @var string - revision version for including additional response fields
      */
     protected string $revision = '';
-    /**
-     * @var array - list of all addresses added so far
-     */
+    /** @var array{Address?: list<array<string, mixed>>} */
     protected array $addresses = [];
 
     /**
@@ -34,6 +32,7 @@ class AddressVerify extends USPSBase
     /**
      * returns array of all addresses added so far.
      */
+    /** @return array<string, mixed> */
     public function getPostFields(): array
     {
         $postFields = !empty($this->revision) ? ['Revision' => $this->revision] : [];
