@@ -8,11 +8,10 @@ class InternationalLabel extends USPSBase
      * @var string the api version used for this type of call
      */
     protected string $apiVersion = 'ExpressMailIntl';
-    /**
-     * @var array route added so far.
-     */
+    /** @var array<string, mixed> */
     protected array $fields = [];
 
+    /** @var array<string, list<array<string, mixed>>> */
     protected array $contents = [];
 
     /**
@@ -21,7 +20,7 @@ class InternationalLabel extends USPSBase
     public function createLabel(): string
     {
         // Add contents
-        if ($this->contents && count($this->contents)) {
+        if ($this->contents !== []) {
             $this->setField(31, 'ShippingContents', $this->contents);
         }
 
@@ -52,10 +51,9 @@ class InternationalLabel extends USPSBase
     {
         $response = $this->getArrayResponse();
         // Check to make sure we have it
-        if (isset($response[$this->getResponseApiName()])) {
-            if (isset($response[$this->getResponseApiName()]['BarcodeNumber'])) {
-                return $response[$this->getResponseApiName()]['BarcodeNumber'];
-            }
+        $apiResponse = $response[$this->getResponseApiName()] ?? null;
+        if (is_array($apiResponse) && is_string($apiResponse['BarcodeNumber'] ?? null)) {
+            return $apiResponse['BarcodeNumber'];
         }
 
         return false;
@@ -68,10 +66,9 @@ class InternationalLabel extends USPSBase
     {
         $response = $this->getArrayResponse();
         // Check to make sure we have it
-        if (isset($response[$this->getResponseApiName()])) {
-            if (isset($response[$this->getResponseApiName()]['LabelImage'])) {
-                return $response[$this->getResponseApiName()]['LabelImage'];
-            }
+        $apiResponse = $response[$this->getResponseApiName()] ?? null;
+        if (is_array($apiResponse) && is_string($apiResponse['LabelImage'] ?? null)) {
+            return $apiResponse['LabelImage'];
         }
 
         return false;
@@ -80,6 +77,7 @@ class InternationalLabel extends USPSBase
     /**
      * returns array of all fields added.
      */
+    /** @return array<string, mixed> */
     public function getPostFields(): array
     {
         return $this->fields;

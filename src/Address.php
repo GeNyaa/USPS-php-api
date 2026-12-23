@@ -10,9 +10,7 @@ namespace USPS;
  */
 class Address
 {
-    /**
-     * @var array list of all key=>value pairs we added so far for the current address
-     */
+    /** @var array<string, mixed> */
     protected array $addressInfo = [];
 
     /**
@@ -42,7 +40,9 @@ class Address
      */
     public function setApt(string|int $value): static
     {
-        return $this->setAddress1($value);
+        $this->setAddress1($value);
+
+        return $this;
     }
 
     public function setAddress1(string|int $value): static
@@ -115,7 +115,7 @@ class Address
      */
     public function setField(string|int $key, string|int $value): static
     {
-        $this->addressInfo[ucwords($key)] = $value;
+        $this->addressInfo[ucwords((string) $key)] = $value;
 
         return $this;
     }
@@ -123,6 +123,7 @@ class Address
     /**
      * Returns a list of all the info we gathered so far in the current address object.
      */
+    /** @return array<string, mixed> */
     public function getAddressInfo(): array
     {
         return $this->addressInfo;

@@ -23,9 +23,7 @@ class TrackConfirm extends USPSBase
      * @var string Internal User Identification. Required when TrackFieldRequest[Revision=’1’].
      */
     protected string $sourceId = '';
-    /**
-     * @var array list of all packages added so far
-     */
+    /** @var array{TrackID?: list<array<string, mixed>>} */
     protected array $packages = [];
 
     public function getEndpoint(): string
@@ -44,6 +42,7 @@ class TrackConfirm extends USPSBase
     /**
      * returns array of all packages added so far.
      */
+    /** @return array<string, mixed> */
     public function getPostFields(): array
     {
         $postFields = [];

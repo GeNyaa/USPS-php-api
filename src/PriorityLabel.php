@@ -11,9 +11,7 @@ class PriorityLabel extends USPSBase
      * @var string the api version used for this type of call
      */
     protected string $apiVersion = 'ExpressMailLabel';
-    /**
-     * @var array route added so far.
-     */
+    /** @var array<string, mixed> */
     protected array $fields = [];
 
     /**
@@ -48,10 +46,9 @@ class PriorityLabel extends USPSBase
     {
         $response = $this->getArrayResponse();
         // Check to make sure we have it
-        if (isset($response[$this->getResponseApiName()])) {
-            if (isset($response[$this->getResponseApiName()]['EMConfirmationNumber'])) {
-                return $response[$this->getResponseApiName()]['EMConfirmationNumber'];
-            }
+        $apiResponse = $response[$this->getResponseApiName()] ?? null;
+        if (is_array($apiResponse) && is_string($apiResponse['EMConfirmationNumber'] ?? null)) {
+            return $apiResponse['EMConfirmationNumber'];
         }
 
         return false;
@@ -64,10 +61,9 @@ class PriorityLabel extends USPSBase
     {
         $response = $this->getArrayResponse();
         // Check to make sure we have it
-        if (isset($response[$this->getResponseApiName()])) {
-            if (isset($response[$this->getResponseApiName()]['EMLabel'])) {
-                return $response[$this->getResponseApiName()]['EMLabel'];
-            }
+        $apiResponse = $response[$this->getResponseApiName()] ?? null;
+        if (is_array($apiResponse) && is_string($apiResponse['EMLabel'] ?? null)) {
+            return $apiResponse['EMLabel'];
         }
 
         return false;
@@ -80,10 +76,9 @@ class PriorityLabel extends USPSBase
     {
         $response = $this->getArrayResponse();
         // Check to make sure we have it
-        if (isset($response[$this->getResponseApiName()])) {
-            if (isset($response[$this->getResponseApiName()]['EMReceipt'])) {
-                return $response[$this->getResponseApiName()]['EMReceipt'];
-            }
+        $apiResponse = $response[$this->getResponseApiName()] ?? null;
+        if (is_array($apiResponse) && is_string($apiResponse['EMReceipt'] ?? null)) {
+            return $apiResponse['EMReceipt'];
         }
 
         return false;
@@ -92,6 +87,7 @@ class PriorityLabel extends USPSBase
     /**
      * returns array of all fields added.
      */
+    /** @return array<string, mixed> */
     public function getPostFields(): array
     {
         return $this->fields;

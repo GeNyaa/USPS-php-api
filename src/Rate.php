@@ -14,9 +14,7 @@ class Rate extends USPSBase
      * @var string - the api version used for this type of call
      */
     protected string $apiVersion = 'RateV4';
-    /**
-     * @var array - list of all addresses added so far
-     */
+    /** @var array<array-key, list<mixed>> */
     protected array $packages = [];
 
     /**
@@ -30,6 +28,7 @@ class Rate extends USPSBase
     /**
      * returns array of all packages added so far.
      */
+    /** @return array<array-key, list<mixed>> */
     public function getPostFields(): array
     {
         return $this->packages;

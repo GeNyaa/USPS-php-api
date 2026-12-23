@@ -35,12 +35,14 @@
   },
   "require-dev": {
     "pestphp/pest": "^3.8",
-    "rector/rector": "^2.9"
+    "rector/rector": "^2.9",
+    "phpstan/phpstan": "^2.4"
   },
   "scripts": {
     "test": "pest",
     "test:coverage": "XDEBUG_MODE=coverage pest --coverage --min=100",
-    "rector:check": "rector process --dry-run"
+    "rector:check": "rector process --dry-run",
+    "analyse": "phpstan analyse --no-progress"
   },
   "config": {
     "allow-plugins": {
