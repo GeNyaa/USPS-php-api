@@ -95,8 +95,8 @@ class OpenDistributeLabel extends USPSBase
         string $city,
         string $state,
         string $zip,
-        string $address2 = null,
-        string $zip4 = null
+        ?string $address2 = null,
+        ?string $zip4 = null
     ): static
     {
         $this->setField(5, 'FromName', trim($firstName.' '.$lastName));
@@ -122,8 +122,8 @@ class OpenDistributeLabel extends USPSBase
         string $city,
         string $state,
         string $zip,
-        string $address2 = null,
-        string $zip4 = null
+        ?string $address2 = null,
+        ?string $zip4 = null
     ): static
     {
         $this->setField(15, 'ToFacilityName', $company);
@@ -167,7 +167,7 @@ class OpenDistributeLabel extends USPSBase
      *
      * @return $this
      */
-    public function setField(int $position, string $key, string $value): static
+    public function setField(int $position, string $key, string|int|null $value): static
     {
         $this->fields[$position.':'.$key] = $value;
 
@@ -200,7 +200,7 @@ class OpenDistributeLabel extends USPSBase
         foreach ($required as $item => $value) {
             $explode = explode(':', $item);
             if (!isset($this->fields[$item])) {
-                $this->setField($explode[0], $explode[1], $value);
+                $this->setField((int) $explode[0], $explode[1], $value);
             }
         }
     }

@@ -24,6 +24,20 @@ Install
 =======
 `composer require genyaa/usps-php-api`
 
+## Testing
+Install the development dependencies and run the test suite with:
+
+```sh
+composer install
+composer test
+```
+
+To enforce 100% line coverage, enable Xdebug and run:
+
+```sh
+composer test:coverage
+```
+
 Package
 =======
 

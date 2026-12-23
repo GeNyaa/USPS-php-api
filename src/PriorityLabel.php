@@ -110,9 +110,9 @@ class PriorityLabel extends USPSBase
         string $city,
         string $state,
         string $zip,
-        string $address2 = null,
-        string $zip4 = null,
-        string $phone = null
+        ?string $address2 = null,
+        ?string $zip4 = null,
+        ?string $phone = null
     ): static
     {
         $this->setField(5, 'FromFirstName', $firstName);
@@ -142,9 +142,9 @@ class PriorityLabel extends USPSBase
         string $city,
         string $state,
         string $zip,
-        string $address2 = null,
-        string $zip4 = null,
-        string $phone = null
+        ?string $address2 = null,
+        ?string $zip4 = null,
+        ?string $phone = null
     ): static
     {
         $this->setField(15, 'ToFirstName', $firstName);
@@ -179,7 +179,7 @@ class PriorityLabel extends USPSBase
      *
      * @return $this
      */
-    public function setField(int $position, string $key, string $value): static
+    public function setField(int $position, string $key, ?string $value): static
     {
         $this->fields[$position.':'.$key] = $value;
 
@@ -227,7 +227,7 @@ class PriorityLabel extends USPSBase
         foreach ($required as $item => $value) {
             $explode = explode(':', $item);
             if (!isset($this->fields[$item])) {
-                $this->setField($explode[0], $explode[1], $value);
+                $this->setField((int) $explode[0], $explode[1], $value);
             }
         }
     }

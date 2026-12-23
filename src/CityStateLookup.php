@@ -39,7 +39,7 @@ class CityStateLookup extends USPSBase
      *
      * @return $this
      */
-    public function addZipCode(string $zip5, string $zip4 = '', string $id = null): static
+    public function addZipCode(string $zip5, string $zip4 = '', ?string $id = null): static
     {
         $packageId = $id !== null ? $id : ((count($this->addresses) + 1));
         $zipCodes = ['Zip5' => $zip5];

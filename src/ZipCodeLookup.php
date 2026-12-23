@@ -37,7 +37,7 @@ class ZipCodeLookup extends USPSBase
      *
      * @return $this
      */
-    public function addAddress(Address $data, string $id = null): static
+    public function addAddress(Address $data, ?string $id = null): static
     {
         $packageId = $id !== null ? $id : ((count($this->addresses) + 1));
 
