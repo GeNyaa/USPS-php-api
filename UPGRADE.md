@@ -5,7 +5,7 @@ transport. Review the changes below before updating.
 
 ## Requirements
 
-- PHP **8.3 or newer in the 8.x series** is required (`^8.3` in Composer).
+- PHP 8.3 or newer.
 - Guzzle HTTP client **7.9 or later** is now a required dependency and is
   installed by Composer. The package no longer requires the PHP cURL extension
   directly.
