@@ -62,7 +62,7 @@ class Rate extends USPSBase
      */
     public function addPackage(RatePackage $data, ?string $id = null): static
     {
-        $packageId = $id !== null ? $id : ((count($this->packages) + 1));
+        $packageId = $id ?? (count($this->packages) + 1);
 
         $this->packages['Package'][] = array_merge(['@attributes' => ['ID' => $packageId]], $data->getPackageInfo());
 

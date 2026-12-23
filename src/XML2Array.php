@@ -104,9 +104,7 @@ class XML2Array
                         $t = $child->tagName;
 
                         // assume more nodes of same kind are coming
-                        if (!isset($output[$t])) {
-                            $output[$t] = [];
-                        }
+                        $output[$t] ??= [];
                         $output[$t][] = $v;
                     } else {
                         //check if it is not an empty text node

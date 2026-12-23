@@ -34,11 +34,13 @@
     }
   },
   "require-dev": {
-    "pestphp/pest": "^3.8"
+    "pestphp/pest": "^3.8",
+    "rector/rector": "^2.9"
   },
   "scripts": {
     "test": "pest",
-    "test:coverage": "XDEBUG_MODE=coverage pest --coverage --min=100"
+    "test:coverage": "XDEBUG_MODE=coverage pest --coverage --min=100",
+    "rector:check": "rector process --dry-run"
   },
   "config": {
     "allow-plugins": {

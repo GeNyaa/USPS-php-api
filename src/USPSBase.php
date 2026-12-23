@@ -256,7 +256,7 @@ abstract class USPSBase
         }
 
         // Check to see if we have the Error word in the response
-        if (strpos($this->getResponse(), '<Error>') !== false) {
+        if (str_contains($this->getResponse(), '<Error>')) {
             return true;
         }
 
