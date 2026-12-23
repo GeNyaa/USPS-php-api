@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.0.0]
+## [3.0.0] - 2026-12-23
 
 - **Breaking:** Require PHP 8.3 or later and Guzzle 7.9 or later; replace the cURL transport and direct cURL extension requirement with Guzzle.
 - Allow injecting a Guzzle client and update response header/error handling and method signatures. Unsupported API versions now throw `RuntimeException`.
