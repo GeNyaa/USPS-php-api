@@ -24,7 +24,7 @@ class Rate extends USPSBase
      */
     public function getRate(int $timeout = 60): string
     {
-        return $this->doRequest(null, $timeout);
+        return $this->doRequest($timeout);
     }
 
     /**
